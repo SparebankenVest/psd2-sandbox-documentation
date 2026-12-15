@@ -31,14 +31,21 @@ Strong Customer Authentication(SCA) is completed by following the SCA-Redirect U
 ### Customer IDs
 Each postman test contains the header field PSU-ID. This field indicates which customer to select/input in the SCA process when confirming either a consent or a payment. Since the backend data is synthetic, a specific SCA customer ID is expected.
 
-For Consents
-- Nora Hansen - ID: 01015450068
+The sandbox contains synthetic test data for both retail customers (personal market, PM) and corporate customers (business market, BM). Use the data below depending on which segment you want to test.
 
-For bulk-payments
-- Emil Andersen - ID: 04015450156
+#### Retail customers (PM)
+| User | PSU-ID | Used for | Postman variable |
+|------|--------|----------|------------------|
+| Nora Hansen | 01015450068 | Consents and all payment products except bulk payments | `ConsentClientUserId`, `PaymentServiceUserId1` |
 
-For all other payment products
-- Nora Hansen - ID: 01015450068
+#### Corporate customers (BM)
+For BM requests, the PSU-ID header identifies the user acting on behalf of the company, while the `PSU-Corporate-ID` header identifies the company.
+
+| User | PSU-ID | PSU-Corporate-ID | Debtor account (BBAN) | Used for | Postman variables |
+|------|--------|------------------|-----------------------|----------|-------------------|
+| Emil Andersen | 04015450156 | 100000008 | 35201000007 | Bulk payments (`norwegian-domestic-credit-transfers` bulk) | `PaymentServiceUserId2`, `CorporateId` |
+
+Use the same user in the SCA process when confirming a BM payment or cancellation.
 
 ## Supported use cases
 For all products, the level of authorisation tests will vary based on need. The available authorisation operations are
@@ -85,6 +92,7 @@ For all products, the level of authorisation tests will vary based on need. The 
 - Cancel
 
 #### Norwegian domestic credit transfers - bulk
+Bulk payments are a BM product and require the `PSU-Corporate-ID` header. See [Corporate customers (BM)](#corporate-customers-bm).
 - Payment initiate
 - Get
 - Get status
